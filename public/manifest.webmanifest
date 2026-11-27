@@ -1,0 +1,18 @@
+{
+  "name": "Rica's Collections",
+  "short_name": "Rica's",
+  "description": "Bringing beauty to you and your home — kitchen appliances, home essentials, hair tools and gadgets. Order on WhatsApp, delivered on Saturdays.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#301329",
+  "theme_color": "#301329",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

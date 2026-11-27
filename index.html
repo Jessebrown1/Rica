@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Rica's Collections — Bringing beauty to you and your home. Shop kitchen appliances, home essentials, hair tools and gadgets in Ghana. Order on WhatsApp." />
+    <meta name="theme-color" content="#301329" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
+    <link rel="manifest" id="app-manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" id="app-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" id="app-title" content="Rica's" />
+    <script>
+      // The owner dashboard (/admin) installs as its own app with its own name and icon.
+      (function () {
+        var p = location.pathname;
+        if (p === '/admin' || p.indexOf('/admin/') === 0 || location.hash.indexOf('#/admin') === 0) {
+          document.getElementById('app-manifest').href = '/admin.webmanifest';
+          document.getElementById('app-touch-icon').href = '/icons/admin-apple-touch-icon.png';
+          document.getElementById('app-title').content = "Rica's Admin";
+          document.title = "Rica's Admin";
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.content = '#1a0b16';
+        }
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="application-name" content="Rica's Collections" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>Rica's Collections — Bringing beauty to you and your home</title>
+  </head>
+  <body>
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash
+      try {
+        var t = localStorage.getItem('ricas-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
