@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, Loader2, ShieldCheck,
-  ShoppingBag, ImagePlus, Trophy, AlertTriangle, KeyRound,
+  ShoppingBag, ImagePlus, Trophy, AlertTriangle, KeyRound, MailCheck,
 } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
@@ -23,6 +23,7 @@ export default function AdminLogin({ db, onSignedIn }) {
   const [error, setError] = useState('');
   const [shake, setShake] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('signin'); // 'signin' | 'forgot' | 'sent'
 
   const submit = async (e) => {
     e.preventDefault();
@@ -44,46 +45,104 @@ export default function AdminLogin({ db, onSignedIn }) {
     }
   };
 
+  const sendReset = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      setError('Enter the email you sign in with.');
+      setShake((n) => n + 1);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await db.requestPasswordReset(email.trim().toLowerCase());
+      setMode('sent');
+    } catch (err) {
+      setError(
+        /rate limit|too many/i.test(err.message)
+          ? 'Too many reset emails were sent. Please wait an hour and try again.'
+          : err.message || 'Could not send the reset email'
+      );
+      setShake((n) => n + 1);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onKey = (e) => setCaps(e.getModifierState?.('CapsLock') || false);
 
+  if (mode !== 'signin') {
+    return (
+      <LoginShell>
+        <form className="lg__card" onSubmit={sendReset} noValidate>
+          <div className={shake ? (shake % 2 ? 'lg__shake' : 'lg__shake lg__shake--alt') : ''}>
+            {mode === 'sent' ? (
+              <>
+                <div className="lg__badge lg__badge--ok">
+                  <MailCheck size={22} />
+                </div>
+                <h2 className="lg__title">Check your email</h2>
+                <p className="lg__sub">
+                  If <strong>{email.trim().toLowerCase()}</strong> is an owner login, a reset link is on its way. Open
+                  it on this device to choose a new password.
+                </p>
+                <p className="lg__note">Can’t find it? Check your spam or promotions folder.</p>
+              </>
+            ) : (
+              <>
+                <div className="lg__badge">
+                  <KeyRound size={22} />
+                </div>
+                <h2 className="lg__title">Reset password</h2>
+                <p className="lg__sub">Enter your owner email and we’ll send you a link to choose a new password.</p>
+                <Field icon={Mail} label="Email">
+                  <input
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoFocus
+                  />
+                </Field>
+                {error && (
+                  <p className="lg__error" role="alert">
+                    <AlertTriangle size={15} /> {error}
+                  </p>
+                )}
+                <button className="lg__submit" disabled={busy}>
+                  {busy ? (
+                    <>
+                      <Loader2 size={18} className="spin" /> Sending…
+                    </>
+                  ) : (
+                    <>
+                      Send reset link <ArrowRight size={18} className="lg__arrow" />
+                    </>
+                  )}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="lg__textbtn"
+              onClick={() => {
+                setMode('signin');
+                setError('');
+              }}
+            >
+              <ArrowLeft size={15} /> Back to sign in
+            </button>
+          </div>
+        </form>
+      </LoginShell>
+    );
+  }
+
   return (
-    <div className="lg">
-      <div className="lg__bg" aria-hidden="true" />
-      <div className="lg__tint" aria-hidden="true" />
-
-      <div className="lg__topbar">
-        <a className="lg__back" href="/">
-          <ArrowLeft size={16} /> Back to shop
-        </a>
-        <ThemeToggle />
-      </div>
-
-      <section className="lg__story">
-        <Logo variant="light" onClick={(e) => e.preventDefault()} />
-        <p className="lg__kicker">Owner dashboard</p>
-        <h1 className="lg__headline">
-          Your shop,
-          <br />
-          <em>beautifully</em> managed.
-        </h1>
-        <ul className="lg__features">
-          {FEATURES.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} style={{ '--i': i }}>
-              <span className="lg__fi">
-                <Icon size={18} />
-              </span>
-              <div>
-                <strong>{title}</strong>
-                <p>{text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="lg__copy">© {new Date().getFullYear()} Rica&rsquo;s Collections</p>
-      </section>
-
+    <LoginShell>
       <form className="lg__card" onSubmit={submit} noValidate>
-        <div key={shake} className={shake ? 'lg__shake' : ''}>
+        <div className={shake ? (shake % 2 ? 'lg__shake' : 'lg__shake lg__shake--alt') : ''}>
           <div className="lg__badge">
             <ShieldCheck size={22} />
           </div>
@@ -130,6 +189,19 @@ export default function AdminLogin({ db, onSignedIn }) {
             </>
           )}
 
+          {!isPin && db.canResetPassword && (
+            <button
+              type="button"
+              className="lg__forgot"
+              onClick={() => {
+                setMode('forgot');
+                setError('');
+              }}
+            >
+              Forgot password?
+            </button>
+          )}
+
           {caps && !error && (
             <p className="lg__hint">
               <AlertTriangle size={14} /> Caps Lock is on
@@ -168,11 +240,54 @@ export default function AdminLogin({ db, onSignedIn }) {
           </p>
         </div>
       </form>
+    </LoginShell>
+  );
+}
+
+/** Shared background + brand story for the sign-in screens. */
+export function LoginShell({ children }) {
+  return (
+    <div className="lg">
+      <div className="lg__bg" aria-hidden="true" />
+      <div className="lg__tint" aria-hidden="true" />
+
+      <div className="lg__topbar">
+        <a className="lg__back" href="/">
+          <ArrowLeft size={16} /> Back to shop
+        </a>
+        <ThemeToggle />
+      </div>
+
+      <section className="lg__story">
+        <Logo variant="light" onClick={(e) => e.preventDefault()} />
+        <p className="lg__kicker">Owner dashboard</p>
+        <h1 className="lg__headline">
+          Your shop,
+          <br />
+          <em>beautifully</em> managed.
+        </h1>
+        <ul className="lg__features">
+          {FEATURES.map(({ icon: Icon, title, text }, i) => (
+            <li key={title} style={{ '--i': i }}>
+              <span className="lg__fi">
+                <Icon size={18} />
+              </span>
+              <div>
+                <strong>{title}</strong>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="lg__copy">© {new Date().getFullYear()} Rica&rsquo;s Collections</p>
+      </section>
+
+      {children}
     </div>
   );
 }
 
-function Field({ icon: Icon, label, children }) {
+export function Field({ icon: Icon, label, children }) {
   return (
     <label className="lg__field">
       <span className="lg__label">{label}</span>
@@ -184,7 +299,7 @@ function Field({ icon: Icon, label, children }) {
   );
 }
 
-function Reveal({ show, setShow }) {
+export function Reveal({ show, setShow }) {
   return (
     <button
       type="button"

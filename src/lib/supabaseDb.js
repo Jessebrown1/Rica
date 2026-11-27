@@ -52,9 +52,18 @@ const orderFromRow = (r) => ({
 
 export async function createSupabaseDb(url, key) {
   const { createClient } = await import('@supabase/supabase-js');
+  // A password-reset email link lands here with "type=recovery" in the address.
+  let recovery = /type=recovery/.test(window.location.hash + window.location.search);
   const sb = createClient(url, key);
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn());
+  const recoveryListeners = new Set();
+  sb.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recovery = true;
+      recoveryListeners.forEach((fn) => fn(true));
+    }
+  });
   const check = ({ data, error }) => {
     if (error) throw new Error(error.message);
     return data;
@@ -132,6 +141,27 @@ export async function createSupabaseDb(url, key) {
     },
     async signOut() {
       await sb.auth.signOut();
+    },
+
+    // ── password reset ──
+    canResetPassword: true,
+    isRecovery: () => recovery,
+    onRecovery(fn) {
+      recoveryListeners.add(fn);
+      return () => recoveryListeners.delete(fn);
+    },
+    async requestPasswordReset(email) {
+      check(
+        await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/admin`,
+        })
+      );
+    },
+    async updatePassword(password) {
+      check(await sb.auth.updateUser({ password }));
+      recovery = false;
+      recoveryListeners.forEach((fn) => fn(false));
+      return this.getSession();
     },
   };
 }

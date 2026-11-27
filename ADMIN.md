@@ -21,6 +21,10 @@ Open the dashboard at **`/admin`** on your website, e.g. `https://your-site.com/
 - Owner logins: the accounts listed under Supabase → Authentication → Users. Every account there has full owner access — remove any you don't want.
 - The 15 starter products have been imported.
 
+**Live site:** https://rica-iota.vercel.app · dashboard: https://rica-iota.vercel.app/admin (Vercel project *rica*, deploys automatically from the `main` branch on GitHub).
+
+**Forgot your password?** On the sign-in page tap **Forgot password?**, enter your owner email, and open the link in the email on the same device — you'll be asked to choose a new password. (Supabase → Authentication → URL Configuration has the Site URL set to the live `/admin` page for this.)
+
 **When you put the site online (Netlify, Vercel, etc.)** add these two environment variables in the host's settings, then redeploy:
 
 ```

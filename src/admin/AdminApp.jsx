@@ -3,6 +3,7 @@ import { LayoutDashboard, Package, ShoppingBag, LogOut, Store, Cloud, HardDrive 
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 import AdminLogin from './AdminLogin';
+import SetNewPassword from './SetNewPassword';
 import InstallAppButton from '../components/InstallAppButton';
 import Dashboard from './Dashboard';
 import ProductsAdmin from './ProductsAdmin';
@@ -21,6 +22,7 @@ const TABS = [
 export default function AdminApp() {
   const [db, setDb] = useState(null);
   const [session, setSession] = useState(undefined); // undefined = checking
+  const [recovering, setRecovering] = useState(false);
   const [orders, setOrders] = useState([]);
   const [toast, setToast] = useState(null);
   const { allProducts: shownProducts, isFallback } = useProducts();
@@ -32,10 +34,14 @@ export default function AdminApp() {
 
   useEffect(() => {
     document.title = "Owner dashboard · Rica's Collections";
+    let off = () => {};
     getDb().then(async (d) => {
       setDb(d);
+      if (d.isRecovery?.()) setRecovering(true);
+      if (d.onRecovery) off = d.onRecovery(setRecovering);
       setSession(await d.getSession());
     });
+    return () => off();
   }, []);
 
   const loadOrders = useCallback(async () => {
@@ -64,6 +70,16 @@ export default function AdminApp() {
   };
 
   if (!db || session === undefined) return <div className="admin-loading">Loading…</div>;
+  if (recovering)
+    return (
+      <SetNewPassword
+        db={db}
+        onDone={(sess) => {
+          setRecovering(false);
+          setSession(sess);
+        }}
+      />
+    );
   if (!session) return <AdminLogin db={db} onSignedIn={setSession} />;
 
   const pending = orders.filter((o) => o.status === 'pending').length;
