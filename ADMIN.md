@@ -21,7 +21,9 @@ Open the dashboard at **`/admin`** on your website, e.g. `https://your-site.com/
 - Owner logins: the accounts listed under Supabase → Authentication → Users. Every account there has full owner access — remove any you don't want.
 - The 15 starter products have been imported.
 
-**Live site:** https://rica-iota.vercel.app · dashboard: https://rica-iota.vercel.app/admin (Vercel project *rica*, deploys automatically from the `main` branch on GitHub).
+**Live site:** https://ricascollections.vercel.app · dashboard: https://ricascollections.vercel.app/admin (Vercel project *rica*, deploys automatically from the `main` branch on GitHub). The old address `rica-iota.vercel.app` automatically forwards here.
+
+> Only share **ricascollections.vercel.app**. Vercel also shows long "deployment" links (e.g. `rica-xxxx-browns-projects….vercel.app`) — those are private previews that ask for a Vercel login, so customers and the admin can't use them.
 
 **Forgot your password?** On the sign-in page tap **Forgot password?**, enter your owner email, and open the link in the email on the same device — you'll be asked to choose a new password. (Supabase → Authentication → URL Configuration has the Site URL set to the live `/admin` page for this.)
 
