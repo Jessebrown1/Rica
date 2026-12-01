@@ -1,9 +1,15 @@
 {
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [{ "type": "host", "value": "rica-iota.vercel.app" }],
-      "destination": "https://ricascollections.vercel.app/:path*",
+      "destination": "https://ricascollections.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "rica-iota.vercel.app" }],
+      "destination": "https://ricascollections.vercel.app/:path+",
       "permanent": true
     }
   ],
